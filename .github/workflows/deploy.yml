@@ -135,4 +135,8 @@ jobs:
         if: github.event_name != 'pull_request' && env.HAS_CLOUDFLARE == 'true' && vars.MCP_URL != ''
         env:
           MCP_URL: ${{ vars.MCP_URL }}
-        run: npm test
+        run: |
+          # A new custom domain takes a minute or two to resolve and get its certificate.
+          base="${MCP_URL%/mcp}"
+          for i in $(seq 1 36); do curl -sf "$base/" > /dev/null && break; sleep 5; done
+          npm test

@@ -11,6 +11,8 @@
     "run_worker_first": true
   },
   "observability": { "enabled": true },
+  // Links in tool results use this origin (and https) whatever host the request came in on.
+  "vars": { "PUBLIC_BASE_URL": "https://mcp.tornadovm.org" },
   // Custom domain: the first deploy creates the DNS record and certificate.
   "routes": [{ "pattern": "mcp.tornadovm.org", "custom_domain": true }]
 }
