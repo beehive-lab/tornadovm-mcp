@@ -53,7 +53,7 @@ benchmark suite @ main ──┘                         └─ data/assets/d/*.
 
 ## Develop
 
-Needs Node 22.6+ and local clones of TornadoVM and the benchmark suite next to this repository.
+Needs Node 22.18+ (24 recommended) and local clones of TornadoVM and the benchmark suite next to this repository.
 
 ```bash
 npm install
@@ -68,9 +68,9 @@ Indexer options: `--tornadovm <path>`, `--tag <tag>`, `--benchmarks <path>`,
 
 ## Release
 
-`.github/workflows/deploy.yml` rebuilds the index and deploys on pushes to `main`, on a manual run
-(optionally with a tag), and on a `tornadovm-release` repository dispatch from the TornadoVM
-release pipeline. When a release adds or retires an SDK, update `config/install.json`.
+`.github/workflows/deploy.yml` rebuilds the index, tests the worker and deploys it. It runs only
+when started by hand (`gh workflow run deploy.yml -f tag=v8.2.0`, or from the Actions tab); the
+triggers for pushes, pull requests and TornadoVM releases are in the file, commented out. When a release adds or retires an SDK, update `config/install.json`.
 
 ## License
 
