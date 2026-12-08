@@ -1,0 +1,27 @@
+{
+  "_comment": "Which TornadoVM SDKs exist for the release being indexed. Kept by hand, from the Downloads page (tornadovm-site views/downloads.ejs) and the SDKMAN candidates. Update it when a release adds or retires a backend.",
+  "jdkFamilies": {
+    "jdk21": "Runs on JDK 21 only (built with --enable-preview).",
+    "jdk22plus": "Runs on any JDK from 22 up, including 27."
+  },
+  "targets": [
+    { "os": "linux", "arch": "x64", "backend": "opencl", "zip": "opencl-linux-amd64.zip", "sdkman": true, "devices": "NVIDIA, AMD and Intel GPUs, multi-core CPUs (any OpenCL driver)" },
+    { "os": "linux", "arch": "x64", "backend": "cuda", "zip": "cuda-linux-amd64.zip", "sdkman": true, "devices": "NVIDIA GPUs (CUDA driver)" },
+    { "os": "linux", "arch": "x64", "backend": "hip", "zip": "hip-linux-amd64.zip", "sdkman": true, "devices": "AMD GPUs (ROCm/HIP)" },
+    { "os": "linux", "arch": "aarch64", "backend": "cuda", "zip": "cuda-linux-aarch64.zip", "sdkman": false, "devices": "NVIDIA GPUs on Arm Linux (e.g. Grace Hopper, Jetson)" },
+    { "os": "macos", "arch": "aarch64", "backend": "metal", "zip": "metal-mac-aarch64.zip", "sdkman": true, "devices": "Apple Silicon GPUs (M1 and later)" },
+    { "os": "macos", "arch": "aarch64", "backend": "opencl", "zip": "opencl-mac-aarch64.zip", "sdkman": true, "devices": "Apple Silicon via Apple's OpenCL" },
+    { "os": "windows", "arch": "x64", "backend": "cuda", "zip": "cuda-windows-amd64.zip", "sdkman": false, "devices": "NVIDIA GPUs (CUDA driver)" },
+    { "os": "windows", "arch": "x64", "backend": "opencl", "zip": "opencl-windows-amd64.zip", "sdkman": false, "devices": "NVIDIA, AMD and Intel GPUs (any OpenCL driver)" }
+  ],
+  "mavenDrivers": {
+    "opencl": "tornado-drivers-opencl",
+    "cuda": "tornado-drivers-cuda",
+    "metal": "tornado-drivers-metal"
+  },
+  "notes": [
+    "The combined 'full' SDK was retired in 8.2.0; install one SDK per backend.",
+    "PTX and SPIR-V SDKs are discontinued; use the CUDA backend for NVIDIA GPUs and OpenCL for SPIR-V-capable devices.",
+    "tornado-drivers-hip is not on Maven Central: use the HIP SDK."
+  ]
+}

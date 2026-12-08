@@ -1,0 +1,23 @@
+{
+  "name": "tornadovm-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Remote MCP server that gives AI assistants TornadoVM's docs, examples, API reference and Java-to-TornadoVM porting pairs",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "index": "node indexer/build-index.mjs",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261207.1",
+    "typescript": "^7.0.2",
+    "wrangler": "^4.171.1"
+  }
+}
