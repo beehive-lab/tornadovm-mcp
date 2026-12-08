@@ -32,12 +32,22 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # Self-hosted runner "thunder" (Linux x64). It keeps its disk between jobs, so every step
+    # below writes inside the workspace and the test server is stopped when the job ends.
+    runs-on: [self-hosted, Linux, X64]
+    timeout-minutes: 30
     env:
       HAS_BENCHMARKS_TOKEN: ${{ secrets.BENCHMARKS_TOKEN != '' }}
       HAS_CLOUDFLARE: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+      # Not wrangler's default 8787, so a dev server someone runs on the machine does not clash.
+      TEST_PORT: 18787
     steps:
       - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
 
       - name: Pick the TornadoVM tag
         id: tag
@@ -47,7 +57,10 @@ jobs:
         run: |
           tag="$INPUT_TAG"
           if [ -z "$tag" ]; then
-            tag=$(gh api repos/beehive-lab/TornadoVM/releases/latest --jq .tag_name)
+            tag=$(node -e '
+              fetch("https://api.github.com/repos/beehive-lab/TornadoVM/releases/latest",
+                    { headers: { Authorization: "Bearer " + process.env.GH_TOKEN } })
+                .then((r) => r.json()).then((j) => console.log(j.tag_name));')
           fi
           case "$tag" in v*) ;; *) tag="v$tag" ;; esac
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
@@ -68,10 +81,9 @@ jobs:
           token: ${{ secrets.BENCHMARKS_TOKEN }}
           path: sources/benchmarks
 
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
+      - name: Drop a benchmark suite checkout left by an earlier job
+        if: env.HAS_BENCHMARKS_TOKEN != 'true'
+        run: rm -rf sources/benchmarks
 
       - run: npm ci
 
@@ -89,10 +101,23 @@ jobs:
       - run: npm run typecheck
 
       - name: Test the worker locally
+        env:
+          MCP_URL: http://127.0.0.1:${{ env.TEST_PORT }}/mcp
         run: |
-          npx wrangler dev --port 8787 > wrangler.log 2>&1 &
-          for i in $(seq 1 60); do curl -sf http://localhost:8787/ > /dev/null && break; sleep 1; done
+          # Its own process group, so the cleanup step can stop wrangler and workerd together.
+          setsid npx wrangler dev --port "$TEST_PORT" --ip 127.0.0.1 > wrangler.log 2>&1 &
+          echo $! > wrangler.pid
+          for i in $(seq 1 90); do curl -sf "http://127.0.0.1:$TEST_PORT/" > /dev/null && break; sleep 1; done
+          curl -sf "http://127.0.0.1:$TEST_PORT/" || (cat wrangler.log; exit 1)
           npm test || (cat wrangler.log; exit 1)
+
+      - name: Stop the test server
+        if: always()
+        run: |
+          if [ -f wrangler.pid ]; then
+            kill -- -"$(cat wrangler.pid)" 2>/dev/null || true
+            rm -f wrangler.pid
+          fi
 
       - name: Skip deploy (no Cloudflare secrets)
         if: github.event_name != 'pull_request' && env.HAS_CLOUDFLARE != 'true'
