@@ -44,10 +44,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # No `cache: npm`: the runner keeps ~/.npm on its own disk, and saving the cache to GitHub
+      # hung the job after every step had passed.
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-          cache: npm
 
       - name: Pick the TornadoVM tag
         id: tag
