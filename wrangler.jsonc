@@ -10,7 +10,7 @@
     "binding": "ASSETS",
     "run_worker_first": true
   },
-  "observability": { "enabled": true }
-  // Production route, once the zone is ready:
-  // "routes": [{ "pattern": "mcp.tornadovm.org", "custom_domain": true }]
+  "observability": { "enabled": true },
+  // Custom domain: the first deploy creates the DNS record and certificate.
+  "routes": [{ "pattern": "mcp.tornadovm.org", "custom_domain": true }]
 }
