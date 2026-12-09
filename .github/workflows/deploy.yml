@@ -1,7 +1,8 @@
 name: Build index and deploy
 
 # Rebuilds the knowledge index from a TornadoVM release tag and the benchmark suite, then deploys
-# the worker. Run it from the Actions tab or with `gh workflow run deploy.yml [-f tag=v8.2.0]`.
+# the worker. Run it from the Actions tab or with `gh workflow run deploy.yml [-f tag=v8.2.0]`;
+# a TornadoVM release also starts it (see `on:` below).
 #
 # Secrets:
 #   BENCHMARKS_TOKEN        read access to beehive-lab/tornadovm-benchmark-suite (private)
@@ -10,13 +11,15 @@ name: Build index and deploy
 # Variables:
 #   MCP_URL                 the deployed endpoint, e.g. https://mcp.tornadovm.org/mcp
 
-# Manual runs only for now. To build on every change and on each TornadoVM release, add back:
+# Runs by hand, and on each TornadoVM release: TornadoVM's publish-archives-to-sdkman.yml sends a
+# `tornadovm-release` repository_dispatch with client_payload {"tag": "vX.Y.Z", "version": "X.Y.Z"}
+# once the SDKs are on GitHub and SDKMAN. To also build on every change here, add back:
 #   pull_request:
 #   push:
 #     branches: [main]
-#   repository_dispatch:
-#     types: [tornadovm-release]
 on:
+  repository_dispatch:
+    types: [tornadovm-release]
   workflow_dispatch:
     inputs:
       tag:
@@ -54,7 +57,7 @@ jobs:
         id: tag
         env:
           GH_TOKEN: ${{ github.token }}
-          INPUT_TAG: ${{ github.event.inputs.tag || github.event.client_payload.tag }}
+          INPUT_TAG: ${{ github.event.inputs.tag || github.event.client_payload.tag || github.event.client_payload.version }}
         run: |
           tag="$INPUT_TAG"
           if [ -z "$tag" ]; then
