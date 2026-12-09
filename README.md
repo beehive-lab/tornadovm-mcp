@@ -68,9 +68,14 @@ Indexer options: `--tornadovm <path>`, `--tag <tag>`, `--benchmarks <path>`,
 
 ## Release
 
-`.github/workflows/deploy.yml` rebuilds the index, tests the worker and deploys it. It runs only
-when started by hand (`gh workflow run deploy.yml -f tag=v8.2.0`, or from the Actions tab); the
-triggers for pushes, pull requests and TornadoVM releases are in the file, commented out. When a release adds or retires an SDK, update `config/install.json`.
+`.github/workflows/deploy.yml` rebuilds the index, tests the worker and deploys it. It runs on
+each TornadoVM release: once the SDKs are on GitHub and SDKMAN, TornadoVM's
+`publish-archives-to-sdkman.yml` sends a `tornadovm-release` repository dispatch with the new
+tag. You can also start it by hand (`gh workflow run deploy.yml -f tag=v8.2.0`, or from the
+Actions tab). The triggers for pushes and pull requests are in the file, commented out.
+
+When a release adds or retires an SDK, update `config/install.json` before the release, since
+the automatic rebuild uses it as it is.
 
 ## License
 
